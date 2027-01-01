@@ -1,0 +1,11 @@
+*.rbxl.lock
+*.rbxlx.lock
+*.tmp
+*.log
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+.env
+.env.*
+auth_session/
