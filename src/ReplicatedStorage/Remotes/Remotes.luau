@@ -1,5 +1,6 @@
 --!strict
 -- ReplicatedStorage/Remotes/Remotes.luau
+-- Remotes reseau de TideBound (StateSync, EffectBroadcast, ActionRequest)
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -7,7 +8,6 @@ local RunService = game:GetService("RunService")
 export type RemoteSet = {
 	Folder: Folder,
 	StateSync: RemoteEvent,
-	WeatherSync: RemoteEvent,
 	EffectBroadcast: RemoteEvent,
 	ActionRequest: RemoteFunction,
 }
@@ -51,7 +51,6 @@ function Remotes.Get(): RemoteSet
 		cached = {
 			Folder = folder :: Folder,
 			StateSync = ensureEvent(folder :: Folder, "StateSync"),
-			WeatherSync = ensureEvent(folder :: Folder, "WeatherSync"),
 			EffectBroadcast = ensureEvent(folder :: Folder, "EffectBroadcast"),
 			ActionRequest = ensureFunction(folder :: Folder, "ActionRequest"),
 		}
@@ -61,7 +60,6 @@ function Remotes.Get(): RemoteSet
 		cached = {
 			Folder = folder,
 			StateSync = folder:WaitForChild("StateSync") :: RemoteEvent,
-			WeatherSync = folder:WaitForChild("WeatherSync") :: RemoteEvent,
 			EffectBroadcast = folder:WaitForChild("EffectBroadcast") :: RemoteEvent,
 			ActionRequest = folder:WaitForChild("ActionRequest") :: RemoteFunction,
 		}

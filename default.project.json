@@ -5,8 +5,8 @@
     "ReplicatedStorage": {
       "$className": "ReplicatedStorage",
       "$path": "src/ReplicatedStorage",
-      "CustomModels": {
-        "$className": "Folder"
+      "Assets": {
+        "$path": "assets/roblox"
       }
     },
     "ServerScriptService": {
@@ -30,17 +30,28 @@
       "$className": "Workspace",
       "$properties": {
         "FilteringEnabled": true
+      },
+      "Map": {
+        "$path": "assets/Map.rbxm"
       }
     },
     "Lighting": {
       "$className": "Lighting",
       "$properties": {
-        "Ambient": [0.34, 0.42, 0.52],
-        "Brightness": 2.3,
-        "ClockTime": 14.5,
+        "Ambient": [
+          0.549,
+          0.549,
+          0.588
+        ],
+        "Brightness": 2.0,
+        "ClockTime": 14.0,
         "GlobalShadows": true,
-        "OutdoorAmbient": [0.44, 0.52, 0.62],
-        "Technology": "Future"
+        "OutdoorAmbient": [
+          0.588,
+          0.608,
+          0.647
+        ],
+        "Technology": "ShadowMap"
       }
     },
     "SoundService": {

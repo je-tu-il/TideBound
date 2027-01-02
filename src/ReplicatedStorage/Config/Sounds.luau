@@ -1,23 +1,19 @@
 --!strict
--- ReplicatedStorage/Config/Sounds.luau
--- Table centralisée des SFX de TideBound
-
-export type SoundEntry = {
-	Id: string,
-	Volume: number,
-	Pitch: number,
-}
+-- Sons verifies dans Studio (chargement et duree). Genere par ROBLOX_ATELIER/integrer.py
+export type SoundEntry = { Id: string, Volume: number, Pitch: number }
 
 local Sounds: { [string]: SoundEntry } = {
-	CastSplash = { Id = "rbxassetid://9114221735", Volume = 0.48, Pitch = 0.92 },
-	BiteAlert = { Id = "rbxassetid://9114222045", Volume = 0.68, Pitch = 1.35 },
-	CatchSuccess = { Id = "rbxassetid://9114224810", Volume = 0.70, Pitch = 1.10 },
-	CatchMythic = { Id = "rbxassetid://9114224899", Volume = 0.85, Pitch = 1.0 },
-	FishEscape = { Id = "rbxassetid://9114221580", Volume = 0.50, Pitch = 0.80 },
-	SellCoins = { Id = "rbxassetid://9114224721", Volume = 0.60, Pitch = 1.12 },
-	WeatherShift = { Id = "rbxassetid://9114224609", Volume = 0.50, Pitch = 0.90 },
-	UIClick = { Id = "rbxassetid://6895079853", Volume = 0.35, Pitch = 1.1 },
-	Error = { Id = "rbxassetid://9114221580", Volume = 0.45, Pitch = 0.85 },
+	Cast = { Id = "rbxassetid://135315310485417", Volume = 0.5, Pitch = 1 },
+	Splash = { Id = "rbxassetid://126105529228330", Volume = 0.5, Pitch = 1 },
+	Bite = { Id = "rbxassetid://107978604605265", Volume = 0.5, Pitch = 1 },
+	Reel = { Id = "rbxassetid://79404754846319", Volume = 0.5, Pitch = 1 },
+	Catch = { Id = "rbxassetid://112485797063762", Volume = 0.5, Pitch = 1 },
+	Rare = { Id = "rbxassetid://1848281810", Volume = 0.5, Pitch = 1 },
+	Escape = { Id = "rbxassetid://2390695935", Volume = 0.5, Pitch = 1 },
+	Coin = { Id = "rbxassetid://135483737426662", Volume = 0.5, Pitch = 1 },
+	Click = { Id = "rbxassetid://88442833509532", Volume = 0.5, Pitch = 1 },
+	Error = { Id = "rbxassetid://91501650514390", Volume = 0.5, Pitch = 1 },
+	Musique = { Id = "rbxassetid://1839886740", Volume = 0.18, Pitch = 1 },
 }
 
 return Sounds

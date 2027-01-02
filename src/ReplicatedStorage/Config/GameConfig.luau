@@ -1,41 +1,24 @@
 --!strict
 -- ReplicatedStorage/Config/GameConfig.luau
--- Configuration globale de TideBound (4 biomes, météo dynamique, mutations, bestiaire, quêtes, codes, cadeaux)
+-- Configuration globale de TideBound : 3 iles, meteo, mutations, renaissance, aquarium,
+-- quetes du jour, serie 7 jours, tournoi et paliers Bestiaire.
 
 export type BiomeDef = {
 	Id: string,
 	Order: number,
 	NameFR: string,
-	NameEN: string,
+	DescFR: string,
 	UnlockCost: number,
 	Center: Vector3,
 	Radius: number,
+	SpawnPos: Vector3,
+	DockStart: Vector3,
 	DockEnd: Vector3,
-	LandColor: Color3,
-	WaterColor: Color3,
+	DockDir: Vector3,
+	SandColor: Color3,
+	GrassColor: Color3,
+	RockColor: Color3,
 	AccentColor: Color3,
-}
-
-export type WeatherDef = {
-	Id: string,
-	NameFR: string,
-	NameEN: string,
-	Weight: number,
-	LuckMult: number,
-	ValueMult: number,
-	ClockTime: number,
-	AtmoColor: Color3,
-	AtmoDecay: Color3,
-	BannerColor: Color3,
-	Icon: string,
-}
-
-export type MutationDef = {
-	Id: string,
-	NameFR: string,
-	NameEN: string,
-	ValueMult: number,
-	Color: Color3,
 }
 
 export type BestiaryMilestoneDef = {
@@ -46,95 +29,130 @@ export type BestiaryMilestoneDef = {
 export type QuestDef = {
 	Id: string,
 	TitleFR: string,
-	TitleEN: string,
 	StatKey: string,
 	Target: number,
 	RewardCoins: number,
-	RewardPearls: number,
 }
 
-export type GiftDef = {
+export type MutationDef = {
 	Id: string,
-	Index: number,
-	RequiredSeconds: number,
-	RewardCoins: number,
-	RewardPearls: number,
-	LabelFR: string,
-	LabelEN: string,
+	Order: number,
+	NameFR: string,
+	Multiplier: number,
+	BaseChance: number,
+	Color: Color3,
+	AccentColor: Color3,
 }
 
-export type PromoCodeDef = {
-	Code: string,
-	Coins: number,
-	Pearls: number,
-	BaitId: string?,
-	BaitQty: number?,
+export type WeatherDef = {
+	Id: string,
+	NameFR: string,
 	DescFR: string,
-	DescEN: string,
+	LuckMult: number,
+	WeightMult: number,
+	MutationMult: number,
+	DurationSec: number,
+	ClockTime: number,
+	IsNight: boolean,
+	BadgeColor: Color3,
+}
+
+export type TalentDef = {
+	Id: string,
+	Order: number,
+	NameFR: string,
+	DescFR: string,
+	CostPearls: number,
+	MaxLevel: number,
+}
+
+export type DailyQuestTemplate = {
+	Id: string,
+	TitleFR: string,
+	StatKey: string,
+	Target: number,
+	RewardCoins: number,
+	RewardBaitId: string,
+	RewardBaitQty: number,
+}
+
+export type StreakRewardDef = {
+	Day: number,
+	Coins: number,
+	BaitId: string?,
+	BaitQty: number,
+	Pearls: number,
+	LabelFR: string,
+}
+
+export type TournamentThemeDef = {
+	Id: string,
+	NameFR: string,
+	DescFR: string,
 }
 
 local GameConfig = {}
 
 GameConfig.GAME_NAME = "TideBound"
-GameConfig.GAME_VERSION = "1.0.0"
-GameConfig.DATASTORE_NAME = "TideBound_PlayerData_v1"
+GameConfig.GAME_VERSION = "3.0.0"
+GameConfig.DATASTORE_NAME = "TideBound_PlayerData_v2"
 GameConfig.AUTOSAVE_INTERVAL = 90
-GameConfig.WEATHER_DURATION = 75
-GameConfig.PERFECT_CATCH_MULT = 1.5
-GameConfig.MAX_INVENTORY = 80
+GameConfig.MAX_INVENTORY = 40
+GameConfig.WATER_SURFACE_Y = 0
+GameConfig.TUTORIAL_EASY_CATCHES = 3
 
+-- === 3 ILES (Baie Ensoleillee, Lagon de Corail, Abysses) ===
 GameConfig.BIOMES = {
 	{
-		Id = "sunlit_pier",
+		Id = "sunlit_bay",
 		Order = 1,
-		NameFR = "Jetée Ensoleillée",
-		NameEN = "Sunlit Pier",
+		NameFR = "Baie Ensoleillée",
+		DescFR = "Plage dorée, ponton en bois et poissons côtiers (12 espèces).",
 		UnlockCost = 0,
-		Center = Vector3.new(0, 6, 0),
-		Radius = 46,
-		DockEnd = Vector3.new(0, 6, -54),
-		LandColor = Color3.fromRGB(245, 218, 152),
-		WaterColor = Color3.fromRGB(34, 211, 238),
-		AccentColor = Color3.fromRGB(250, 204, 21),
+		Center = Vector3.new(0, 0, 0),
+		Radius = 52,
+		SpawnPos = Vector3.new(0, 5.2, 24),
+		DockStart = Vector3.new(0, 4.4, -2),
+		DockEnd = Vector3.new(0, 4.4, -58),
+		DockDir = Vector3.new(0, 0, -1),
+		SandColor = Color3.fromRGB(238, 212, 152),
+		GrassColor = Color3.fromRGB(118, 190, 82),
+		RockColor = Color3.fromRGB(168, 162, 150),
+		AccentColor = Color3.fromRGB(246, 168, 46),
 	},
 	{
 		Id = "coral_lagoon",
 		Order = 2,
 		NameFR = "Lagon de Corail",
-		NameEN = "Coral Lagoon",
-		UnlockCost = 400,
-		Center = Vector3.new(135, 6, -40),
-		Radius = 42,
-		DockEnd = Vector3.new(135, 6, -90),
-		LandColor = Color3.fromRGB(251, 182, 206),
-		WaterColor = Color3.fromRGB(45, 212, 191),
-		AccentColor = Color3.fromRGB(244, 114, 182),
+		DescFR = "Récifs tropicaux lumineux et grands poissons rares (12 espèces).",
+		UnlockCost = 350,
+		Center = Vector3.new(64, 0, -215),
+		Radius = 48,
+		SpawnPos = Vector3.new(64, 5.2, -196),
+		DockStart = Vector3.new(64, 4.4, -220),
+		DockEnd = Vector3.new(64, 4.4, -274),
+		DockDir = Vector3.new(0, 0, -1),
+		SandColor = Color3.fromRGB(246, 224, 186),
+		GrassColor = Color3.fromRGB(118, 190, 82),
+		RockColor = Color3.fromRGB(178, 166, 158),
+		AccentColor = Color3.fromRGB(246, 112, 156),
 	},
 	{
-		Id = "volcanic_cove",
+		Id = "abyss_trench",
 		Order = 3,
-		NameFR = "Crique Volcanique",
-		NameEN = "Volcanic Cove",
-		UnlockCost = 2200,
-		Center = Vector3.new(-135, 6, -55),
-		Radius = 44,
-		DockEnd = Vector3.new(-135, 6, -106),
-		LandColor = Color3.fromRGB(58, 48, 56),
-		WaterColor = Color3.fromRGB(249, 115, 22),
-		AccentColor = Color3.fromRGB(239, 68, 68),
-	},
-	{
-		Id = "abyssal_trench",
-		Order = 4,
-		NameFR = "Fosse Abyssale",
-		NameEN = "Abyssal Trench",
-		UnlockCost = 12000,
-		Center = Vector3.new(0, 6, -175),
-		Radius = 46,
-		DockEnd = Vector3.new(0, 6, -228),
-		LandColor = Color3.fromRGB(30, 27, 75),
-		WaterColor = Color3.fromRGB(99, 102, 241),
-		AccentColor = Color3.fromRGB(168, 85, 247),
+		NameFR = "Abysses",
+		DescFR = "Fosse volcanique bioluminescente et créatures profondes exclusives (12 espèces).",
+		UnlockCost = 2500,
+		Center = Vector3.new(-320, 0, -340),
+		Radius = 50,
+		SpawnPos = Vector3.new(-320, 5.2, -318),
+		DockStart = Vector3.new(-320, 4.4, -344),
+		DockEnd = Vector3.new(-320, 4.4, -400),
+		DockDir = Vector3.new(0, 0, -1),
+		SandColor = Color3.fromRGB(76, 82, 102),
+		GrassColor = Color3.fromRGB(64, 86, 108),
+		RockColor = Color3.fromRGB(58, 64, 84),
+		AccentColor = Color3.fromRGB(132, 96, 218),
 	},
 } :: { BiomeDef }
 
@@ -143,58 +161,109 @@ for _, b in ipairs(GameConfig.BIOMES) do
 	GameConfig.BIOMES_BY_ID[b.Id] = b
 end
 
+-- === MUTATIONS (cumulees a la taille) ===
+GameConfig.MUTATIONS = {
+	{
+		Id = "Normal",
+		Order = 0,
+		NameFR = "Normal",
+		Multiplier = 1,
+		BaseChance = 0,
+		Color = Color3.fromRGB(132, 146, 168),
+		AccentColor = Color3.fromRGB(220, 228, 240),
+	},
+	{
+		Id = "Shiny",
+		Order = 1,
+		NameFR = "Brillant",
+		Multiplier = 2,
+		BaseChance = 0.10,
+		Color = Color3.fromRGB(92, 206, 255),
+		AccentColor = Color3.fromRGB(220, 248, 255),
+	},
+	{
+		Id = "Golden",
+		Order = 2,
+		NameFR = "Doré",
+		Multiplier = 5,
+		BaseChance = 0.04,
+		Color = Color3.fromRGB(248, 194, 38),
+		AccentColor = Color3.fromRGB(255, 242, 164),
+	},
+	{
+		Id = "Rainbow",
+		Order = 3,
+		NameFR = "Arc-en-ciel",
+		Multiplier = 15,
+		BaseChance = 0.012,
+		Color = Color3.fromRGB(246, 98, 184),
+		AccentColor = Color3.fromRGB(112, 232, 168),
+	},
+	{
+		Id = "Abyssal",
+		Order = 4,
+		NameFR = "Abyssal",
+		Multiplier = 40,
+		BaseChance = 0.004,
+		Color = Color3.fromRGB(142, 86, 246),
+		AccentColor = Color3.fromRGB(184, 142, 255),
+	},
+} :: { MutationDef }
+
+GameConfig.MUTATIONS_BY_ID = {} :: { [string]: MutationDef }
+for _, m in ipairs(GameConfig.MUTATIONS) do
+	GameConfig.MUTATIONS_BY_ID[m.Id] = m
+end
+
+-- === METEO CYCLIQUE ===
 GameConfig.WEATHERS = {
 	{
-		Id = "sunny",
+		Id = "Clear",
 		NameFR = "Ciel Radieux",
-		NameEN = "Sunny Skies",
-		Weight = 40,
+		DescFR = "Mer calme et poissons de jour.",
 		LuckMult = 1.0,
-		ValueMult = 1.0,
-		ClockTime = 14.5,
-		AtmoColor = Color3.fromRGB(175, 232, 255),
-		AtmoDecay = Color3.fromRGB(253, 224, 171),
-		BannerColor = Color3.fromRGB(56, 189, 248),
-		Icon = "☀️",
+		WeightMult = 1.0,
+		MutationMult = 1.0,
+		DurationSec = 165,
+		ClockTime = 14.0,
+		IsNight = false,
+		BadgeColor = Color3.fromRGB(64, 178, 248),
 	},
 	{
-		Id = "rainstorm",
-		NameFR = "Orage Tropical (+25% Chance)",
-		NameEN = "Rainstorm (+25% Luck)",
-		Weight = 25,
+		Id = "Rain",
+		NameFR = "Pluie Tropicale",
+		DescFR = "Espèces de pluie actives, poids +25% et chance +25%.",
 		LuckMult = 1.25,
-		ValueMult = 1.1,
-		ClockTime = 17.5,
-		AtmoColor = Color3.fromRGB(100, 128, 165),
-		AtmoDecay = Color3.fromRGB(51, 65, 85),
-		BannerColor = Color3.fromRGB(96, 165, 250),
-		Icon = "🌧️",
+		WeightMult = 1.25,
+		MutationMult = 1.15,
+		DurationSec = 135,
+		ClockTime = 15.5,
+		IsNight = false,
+		BadgeColor = Color3.fromRGB(58, 134, 218),
 	},
 	{
-		Id = "golden_tide",
-		NameFR = "Marée Dorée (+40% Valeur)",
-		NameEN = "Golden Tide (+40% Value)",
-		Weight = 20,
-		LuckMult = 1.15,
-		ValueMult = 1.4,
-		ClockTime = 16.8,
-		AtmoColor = Color3.fromRGB(254, 215, 130),
-		AtmoDecay = Color3.fromRGB(251, 146, 60),
-		BannerColor = Color3.fromRGB(250, 204, 21),
-		Icon = "✨",
+		Id = "Fog",
+		NameFR = "Brume Marine",
+		DescFR = "Espèces brumeuses actives, mutations x1.5.",
+		LuckMult = 1.20,
+		WeightMult = 1.10,
+		MutationMult = 1.50,
+		DurationSec = 120,
+		ClockTime = 17.2,
+		IsNight = false,
+		BadgeColor = Color3.fromRGB(134, 152, 178),
 	},
 	{
-		Id = "aurora",
-		NameFR = "Aurore Boréale (×2.5 Chance!)",
-		NameEN = "Aurora Borealis (2.5x Luck!)",
-		Weight = 15,
-		LuckMult = 2.5,
-		ValueMult = 1.5,
+		Id = "StarryNight",
+		NameFR = "Nuit Étoilée",
+		DescFR = "Poissons nocturnes actifs, chance +35% et mutations x1.8.",
+		LuckMult = 1.35,
+		WeightMult = 1.15,
+		MutationMult = 1.80,
+		DurationSec = 135,
 		ClockTime = 21.5,
-		AtmoColor = Color3.fromRGB(74, 222, 128),
-		AtmoDecay = Color3.fromRGB(168, 85, 247),
-		BannerColor = Color3.fromRGB(168, 85, 247),
-		Icon = "🌌",
+		IsNight = true,
+		BadgeColor = Color3.fromRGB(118, 86, 206),
 	},
 } :: { WeatherDef }
 
@@ -203,47 +272,146 @@ for _, w in ipairs(GameConfig.WEATHERS) do
 	GameConfig.WEATHERS_BY_ID[w.Id] = w
 end
 
-GameConfig.MUTATIONS = {
-	Normal = { Id = "Normal", NameFR = "Normal", NameEN = "Normal", ValueMult = 1.0, Color = Color3.fromRGB(226, 232, 240) },
-	Shiny = { Id = "Shiny", NameFR = "Shiny ★", NameEN = "Shiny ★", ValueMult = 1.6, Color = Color3.fromRGB(254, 240, 138) },
-	Golden = { Id = "Golden", NameFR = "Doré", NameEN = "Golden", ValueMult = 2.2, Color = Color3.fromRGB(250, 204, 21) },
-	Aurora = { Id = "Aurora", NameFR = "Aurore 🌌", NameEN = "Aurora 🌌", ValueMult = 3.2, Color = Color3.fromRGB(74, 222, 128) },
-	Abyssal = { Id = "Abyssal", NameFR = "Abyssal 🟣", NameEN = "Abyssal 🟣", ValueMult = 4.0, Color = Color3.fromRGB(168, 85, 247) },
-} :: { [string]: MutationDef }
-
+-- === PALIERS BESTIAIRE (36 especes + bonus mutations) ===
 GameConfig.BESTIARY_MILESTONES = {
-	{ Count = 5, ValueBonus = 0.15 },
-	{ Count = 10, ValueBonus = 0.40 },
-	{ Count = 15, ValueBonus = 0.80 },
-	{ Count = 20, ValueBonus = 1.50 },
+	{ Count = 6, ValueBonus = 0.15 },
+	{ Count = 12, ValueBonus = 0.35 },
+	{ Count = 18, ValueBonus = 0.60 },
+	{ Count = 24, ValueBonus = 0.90 },
+	{ Count = 30, ValueBonus = 1.25 },
+	{ Count = 36, ValueBonus = 1.75 },
 } :: { BestiaryMilestoneDef }
 
+GameConfig.BESTIARY_MUTATION_BONUS_EACH = 0.02 -- +2% valeur par mutation unique decouverte (plafond +100%)
+GameConfig.BESTIARY_MUTATION_BONUS_CAP = 1.00
+
+-- === RENAISSANCE « NOUVELLE MAREE » ===
+GameConfig.REBIRTH = {
+	BaseCoinCost = 3500,
+	MinBestiarySpecies = 10,
+	ValueBonusPerRebirth = 0.50, -- +50% valeur permanente par renaissance
+	LuckBonusPerRebirth = 0.35, -- +35% chance permanente par renaissance
+	PearlsPerRebirth = 1,
+}
+
+GameConfig.TALENTS = {
+	{
+		Id = "hook_speed",
+		Order = 1,
+		NameFR = "Ferrage Rapide",
+		DescFR = "+20% vitesse de morsure et de capture par rang.",
+		CostPearls = 1,
+		MaxLevel = 3,
+	},
+	{
+		Id = "bag_space",
+		Order = 2,
+		NameFR = "Grand Sac",
+		DescFR = "+20 places dans le sac par rang (jusqu'à 100).",
+		CostPearls = 1,
+		MaxLevel = 3,
+	},
+	{
+		Id = "tide_luck",
+		Order = 3,
+		NameFR = "Chance des Marées",
+		DescFR = "+25% chance de rareté et de mutations par rang.",
+		CostPearls = 1,
+		MaxLevel = 3,
+	},
+	{
+		Id = "auto_sell_common",
+		Order = 4,
+		NameFR = "Vente Auto Communs",
+		DescFR = "Vend automatiquement les poissons Communs normaux dès la prise.",
+		CostPearls = 1,
+		MaxLevel = 1,
+	},
+	{
+		Id = "starter_rod_2",
+		Order = 5,
+		NameFR = "Départ Bambou",
+		DescFR = "Commence chaque Nouvelle Marée avec la Canne en Bambou.",
+		CostPearls = 1,
+		MaxLevel = 1,
+	},
+} :: { TalentDef }
+
+GameConfig.TALENTS_BY_ID = {} :: { [string]: TalentDef }
+for _, tal in ipairs(GameConfig.TALENTS) do
+	GameConfig.TALENTS_BY_ID[tal.Id] = tal
+end
+
+-- === AQUARIUM (6 places, gains hors ligne plafonnes a 4h) ===
+GameConfig.AQUARIUM = {
+	MaxSlots = 6,
+	OfflineCapSeconds = 4 * 3600, -- 4 heures exactes
+	HourlyValueRate = 0.60, -- chaque poisson rapporte 60% de sa valeur par heure (1%/min)
+	MinCoinsPerHourPerFish = 12,
+}
+
+-- === TOURNOI (toutes les 6 minutes, duree 90 s) ===
+GameConfig.TOURNAMENT = {
+	IntervalSeconds = 360, -- 6 minutes
+	DurationSeconds = 90,
+	FirstStartDelay = 45, -- premier tournoi rapide pour les sessions fraiches
+	MinHumansBeforeAI = 4,
+	AIRivalCount = 3,
+	Themes = {
+		{ Id = "heaviest", NameFR = "Le plus lourd", DescFR = "Score basé sur la taille relative de ta plus belle prise." },
+		{ Id = "most_catches", NameFR = "Le plus de prises", DescFR = "Attrape un maximum de poissons en 90 s." },
+		{ Id = "highest_value", NameFR = "Le plus de valeur", DescFR = "Score de rareté et mutation normalisé." },
+		{ Id = "target_species", NameFR = "Espèce cible", DescFR = "Chasse l'espèce vedette pour marquer gros !" },
+	} :: { TournamentThemeDef },
+}
+
+-- === OBJECTIFS PRINCIPAUX (fil conducteur HUD) ===
 GameConfig.QUESTS = {
-	{ Id = "q1_catch_3", TitleFR = "Attrape 3 poissons", TitleEN = "Catch 3 fish", StatKey = "TotalCaught", Target = 3, RewardCoins = 140, RewardPearls = 10 },
-	{ Id = "q2_perfect_2", TitleFR = "Réussis 2 Captures Parfaites", TitleEN = "Land 2 Perfect Catches", StatKey = "PerfectCatches", Target = 2, RewardCoins = 220, RewardPearls = 18 },
-	{ Id = "q3_sell_1", TitleFR = "Vends tes poissons au Marchand", TitleEN = "Sell fish at the Merchant", StatKey = "TotalSold", Target = 3, RewardCoins = 260, RewardPearls = 20 },
-	{ Id = "q4_unlock_coral", TitleFR = "Débloque le Lagon de Corail", TitleEN = "Unlock Coral Lagoon", StatKey = "BiomesUnlockedCount", Target = 2, RewardCoins = 450, RewardPearls = 35 },
-	{ Id = "q5_bestiary_6", TitleFR = "Découvre 6 espèces du Bestiaire", TitleEN = "Discover 6 Bestiary species", StatKey = "BestiaryCount", Target = 6, RewardCoins = 900, RewardPearls = 55 },
-	{ Id = "q6_catch_20", TitleFR = "Attrape 20 poissons", TitleEN = "Catch 20 fish", StatKey = "TotalCaught", Target = 20, RewardCoins = 1500, RewardPearls = 85 },
-	{ Id = "q7_unlock_volcanic", TitleFR = "Débloque la Crique Volcanique", TitleEN = "Unlock Volcanic Cove", StatKey = "BiomesUnlockedCount", Target = 3, RewardCoins = 2800, RewardPearls = 120 },
-	{ Id = "q8_bestiary_12", TitleFR = "Découvre 12 espèces du Bestiaire", TitleEN = "Discover 12 Bestiary species", StatKey = "BestiaryCount", Target = 12, RewardCoins = 5500, RewardPearls = 220 },
-	{ Id = "q9_unlock_abyss", TitleFR = "Débloque la Fosse Abyssale", TitleEN = "Unlock Abyssal Trench", StatKey = "BiomesUnlockedCount", Target = 4, RewardCoins = 12000, RewardPearls = 360 },
-	{ Id = "q10_master_50", TitleFR = "Attrape 50 poissons au total", TitleEN = "Catch 50 total fish", StatKey = "TotalCaught", Target = 50, RewardCoins = 25000, RewardPearls = 600 },
+	{ Id = "q1_catch_1", TitleFR = "Attrape ton premier poisson", StatKey = "TotalCaught", Target = 1, RewardCoins = 40 },
+	{ Id = "q2_catch_3", TitleFR = "Attrape 3 poissons", StatKey = "TotalCaught", Target = 3, RewardCoins = 80 },
+	{ Id = "q3_sell_3", TitleFR = "Vends 3 poissons au Marchand", StatKey = "TotalSold", Target = 3, RewardCoins = 100 },
+	{ Id = "q4_buy_rod", TitleFR = "Achète une meilleure canne", StatKey = "RodsOwnedCount", Target = 2, RewardCoins = 140 },
+	{ Id = "q5_unlock_coral", TitleFR = "Débloque le Lagon de Corail", StatKey = "BiomesUnlockedCount", Target = 2, RewardCoins = 240 },
+	{ Id = "q6_bestiary_8", TitleFR = "Découvre 8 espèces de poissons", StatKey = "BestiaryCount", Target = 8, RewardCoins = 420 },
+	{ Id = "q7_bestiary_12", TitleFR = "Découvre 12 espèces de poissons", StatKey = "BestiaryCount", Target = 12, RewardCoins = 750 },
+	{ Id = "q8_unlock_abyss", TitleFR = "Débloque les Abysses", StatKey = "BiomesUnlockedCount", Target = 3, RewardCoins = 1400 },
+	{ Id = "q9_rebirth_1", TitleFR = "Accomplis une Nouvelle Marée", StatKey = "Rebirths", Target = 1, RewardCoins = 1800 },
+	{ Id = "q10_bestiary_36", TitleFR = "Découvre 36 espèces de poissons", StatKey = "BestiaryCount", Target = 36, RewardCoins = 6000 },
 } :: { QuestDef }
 
-GameConfig.PLAYTIME_GIFTS = {
-	{ Id = "gift_1", Index = 1, RequiredSeconds = 60, RewardCoins = 180, RewardPearls = 15, LabelFR = "1 min", LabelEN = "1 min" },
-	{ Id = "gift_2", Index = 2, RequiredSeconds = 180, RewardCoins = 650, RewardPearls = 45, LabelFR = "3 min", LabelEN = "3 min" },
-	{ Id = "gift_3", Index = 3, RequiredSeconds = 360, RewardCoins = 2200, RewardPearls = 110, LabelFR = "6 min", LabelEN = "6 min" },
-	{ Id = "gift_4", Index = 4, RequiredSeconds = 600, RewardCoins = 7500, RewardPearls = 280, LabelFR = "10 min", LabelEN = "10 min" },
-} :: { GiftDef }
+-- === 12 QUETES DU JOUR (3 tirees chaque jour) ===
+GameConfig.DAILY_QUEST_POOL = {
+	{ Id = "dq_catch_5", TitleFR = "Attrape 5 poissons", StatKey = "DailyCaught", Target = 5, RewardCoins = 160, RewardBaitId = "worm_bait", RewardBaitQty = 3 },
+	{ Id = "dq_catch_12", TitleFR = "Attrape 12 poissons", StatKey = "DailyCaught", Target = 12, RewardCoins = 340, RewardBaitId = "shrimp_bait", RewardBaitQty = 3 },
+	{ Id = "dq_sell_8", TitleFR = "Vends 8 poissons", StatKey = "DailySold", Target = 8, RewardCoins = 220, RewardBaitId = "worm_bait", RewardBaitQty = 4 },
+	{ Id = "dq_heavy_8", TitleFR = "Attrape un poisson de 8 kg+", StatKey = "DailyHeavy8", Target = 1, RewardCoins = 280, RewardBaitId = "shrimp_bait", RewardBaitQty = 3 },
+	{ Id = "dq_heavy_20", TitleFR = "Attrape un poisson de 20 kg+", StatKey = "DailyHeavy20", Target = 1, RewardCoins = 460, RewardBaitId = "glow_lure", RewardBaitQty = 2 },
+	{ Id = "dq_rare_2", TitleFR = "Attrape 2 poissons Rare ou +", StatKey = "DailyRare", Target = 2, RewardCoins = 380, RewardBaitId = "shrimp_bait", RewardBaitQty = 4 },
+	{ Id = "dq_mutated_1", TitleFR = "Attrape 1 poisson muté", StatKey = "DailyMutated", Target = 1, RewardCoins = 420, RewardBaitId = "glow_lure", RewardBaitQty = 3 },
+	{ Id = "dq_bait_3", TitleFR = "Pêche 3 fois avec un appât", StatKey = "DailyBaitUsed", Target = 3, RewardCoins = 250, RewardBaitId = "shrimp_bait", RewardBaitQty = 3 },
+	{ Id = "dq_weather_3", TitleFR = "Pêche 3 poissons sous météo spéciale", StatKey = "DailySpecialWeather", Target = 3, RewardCoins = 360, RewardBaitId = "glow_lure", RewardBaitQty = 2 },
+	{ Id = "dq_school_2", TitleFR = "Pêche 2 poissons dans un banc", StatKey = "DailySchool", Target = 2, RewardCoins = 400, RewardBaitId = "glow_lure", RewardBaitQty = 3 },
+	{ Id = "dq_tournament_1", TitleFR = "Participe à 1 tournoi", StatKey = "DailyTournament", Target = 1, RewardCoins = 320, RewardBaitId = "shrimp_bait", RewardBaitQty = 3 },
+	{ Id = "dq_order_1", TitleFR = "Livre 1 commande du marchand", StatKey = "DailyOrders", Target = 1, RewardCoins = 380, RewardBaitId = "kraken_chum", RewardBaitQty = 2 },
+} :: { DailyQuestTemplate }
 
-GameConfig.PROMO_CODES = {
-	TIDE2026 = { Code = "TIDE2026", Coins = 450, Pearls = 35, DescFR = "+450 Pièces & +35 Perles !", DescEN = "+450 Coins & +35 Pearls!" },
-	FISCH = { Code = "FISCH", Coins = 300, Pearls = 25, BaitId = "glow_squid", BaitQty = 5, DescFR = "+300 Pièces & 5× Calmar Lumineux !", DescEN = "+300 Coins & 5x Glow Squid!" },
-	AURORA = { Code = "AURORA", Coins = 500, Pearls = 50, BaitId = "starlight_lure", BaitQty = 3, DescFR = "+50 Perles & 3× Leurre Stellaire !", DescEN = "+50 Pearls & 3x Starlight Lure!" },
-	KRAKEN = { Code = "KRAKEN", Coins = 1500, Pearls = 75, DescFR = "+1.5K Pièces & +75 Perles !", DescEN = "+1.5K Coins & +75 Pearls!" },
-	PEARL = { Code = "PEARL", Coins = 250, Pearls = 90, DescFR = "+90 Perles Royales !", DescEN = "+90 Royal Pearls!" },
-} :: { [string]: PromoCodeDef }
+GameConfig.DAILY_QUESTS_BY_ID = {} :: { [string]: DailyQuestTemplate }
+for _, dq in ipairs(GameConfig.DAILY_QUEST_POOL) do
+	GameConfig.DAILY_QUESTS_BY_ID[dq.Id] = dq
+end
+
+-- === SERIE DE 7 JOURS ===
+GameConfig.STREAK_REWARDS = {
+	{ Day = 1, Coins = 120, BaitId = "worm_bait", BaitQty = 3, Pearls = 0, LabelFR = "120 Pièces + 3 Vers" },
+	{ Day = 2, Coins = 220, BaitId = "shrimp_bait", BaitQty = 3, Pearls = 0, LabelFR = "220 Pièces + 3 Crevettes" },
+	{ Day = 3, Coins = 360, BaitId = "glow_lure", BaitQty = 2, Pearls = 0, LabelFR = "360 Pièces + 2 Leurres" },
+	{ Day = 4, Coins = 520, BaitId = "shrimp_bait", BaitQty = 5, Pearls = 0, LabelFR = "520 Pièces + 5 Crevettes" },
+	{ Day = 5, Coins = 750, BaitId = "glow_lure", BaitQty = 4, Pearls = 0, LabelFR = "750 Pièces + 4 Leurres" },
+	{ Day = 6, Coins = 1100, BaitId = "kraken_chum", BaitQty = 3, Pearls = 0, LabelFR = "1,1K Pièces + 3 Kraken" },
+	{ Day = 7, Coins = 2000, BaitId = "kraken_chum", BaitQty = 5, Pearls = 1, LabelFR = "2K Pièces + 1 Perle !" },
+} :: { StreakRewardDef }
+
+-- === COMMANDES DU MARCHAND (toutes les 10 minutes) ===
+GameConfig.MERCHANT_ORDER_INTERVAL = 600 -- 10 minutes
 
 return GameConfig

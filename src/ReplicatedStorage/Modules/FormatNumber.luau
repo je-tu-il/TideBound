@@ -31,6 +31,11 @@ end
 
 function FormatNumber.FormatTime(totalSeconds: number): string
 	local secs = math.max(0, math.floor(totalSeconds + 0.5))
+	if secs >= 3600 then
+		local h = math.floor(secs / 3600)
+		local m = math.floor((secs % 3600) / 60)
+		return string.format("%dh %02dm", h, m)
+	end
 	return string.format("%02d:%02d", math.floor(secs / 60), secs % 60)
 end
 
